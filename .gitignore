@@ -1,0 +1,15 @@
+# IDE
+.vscode/
+
+# Frontend
+civic-frontend/node_modules/
+civic-frontend/.angular/
+civic-frontend/dist/
+
+# Backend
+civic-backend/target/
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db

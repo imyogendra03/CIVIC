@@ -1,0 +1,164 @@
+<div class="page-container">
+
+  <!-- Back Button -->
+  <div class="back-bar">
+    <button mat-button routerLink="/petitions">
+      <mat-icon>arrow_back</mat-icon>
+      Back to Petitions
+    </button>
+  </div>
+
+  @if (petition) {
+
+  <div class="detail-layout">
+
+    <!-- Left Side -->
+    <div class="main-col">
+
+      <mat-card class="detail-card">
+
+        <mat-card-content>
+
+          <!-- Badges -->
+          <div class="header-row">
+
+            <span class="badge {{ petition.status.toLowerCase() }}">
+              {{ petition.status === 'UNDER_REVIEW'
+              ? 'Under Review'
+              : (petition.status | titlecase) }}
+            </span>
+
+            <span class="cat-badge">
+              {{ petition.category }}
+            </span>
+
+          </div>
+
+          <!-- Title -->
+          <h1 class="detail-title">
+            {{ petition.title }}
+          </h1>
+
+          <!-- Metadata -->
+          <div class="meta-row">
+
+            <span>
+              <mat-icon>person</mat-icon>
+              {{ petition.creatorName }}
+            </span>
+
+            <span>
+              <mat-icon>location_on</mat-icon>
+              {{ petition.location }}
+            </span>
+
+            <span>
+              <mat-icon>calendar_today</mat-icon>
+              {{ petition.createdAt | date:'mediumDate' }}
+            </span>
+
+          </div>
+
+          <mat-divider></mat-divider>
+
+          <!-- Description -->
+          <div class="description">
+
+            {{ petition.description }}
+
+          </div>
+
+        </mat-card-content>
+
+      </mat-card>
+
+    </div>
+
+
+
+    <!-- Right Side -->
+
+    <div class="side-col">
+
+      <mat-card class="sign-card">
+
+        <mat-card-content>
+
+          <h2 class="progress-title">
+            Petition Progress
+          </h2>
+
+          <div class="sig-big">
+            {{ petition.currentSignatures | number }}
+          </div>
+
+          <div class="sig-sub">
+            signatures of
+            <b>{{ petition.goal | number }}</b>
+          </div>
+
+          <mat-progress-bar
+              mode="determinate"
+              [value]="progress"
+              class="progress">
+          </mat-progress-bar>
+
+          <div class="progress-pct">
+            {{ progress | number:'1.0-0' }}% Reached
+          </div>
+
+          <!-- Sign Button -->
+
+          <button
+              mat-raised-button
+              color="primary"
+              class="sign-btn"
+              [disabled]="signing || petition.status !== 'ACTIVE'"
+              (click)="sign()">
+
+              <mat-icon>how_to_vote</mat-icon>
+
+              {{
+              petition.status !== 'ACTIVE'
+              ? 'Signing Unavailable'
+              : (signing ? 'Signing...' : 'Sign this Petition')
+              }}
+
+          </button>
+
+          <!-- Edit Button -->
+
+          <button
+              mat-stroked-button
+              class="edit-btn"
+              routerLink="/petitions/{{ petition.id }}/edit">
+
+              <mat-icon>edit</mat-icon>
+
+              Edit Petition
+
+          </button>
+
+        </mat-card-content>
+
+      </mat-card>
+
+    </div>
+
+  </div>
+
+  }
+
+  @else {
+
+  <div class="empty-state">
+
+    <mat-icon>article</mat-icon>
+
+    <p>Loading petition...</p>
+
+  </div>
+
+  }
+
+</div>
