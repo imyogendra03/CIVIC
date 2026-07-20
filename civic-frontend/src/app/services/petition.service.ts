@@ -30,6 +30,12 @@ import { Injectable, inject } from '@angular/core';
     deletePetition(id: number): Observable<void> {
       return this.http.delete<void>(`${this.baseUrl}/${id}`);
     }
+    updateStatus(id: number, status: string) {
+  return this.http.put(
+    `${this.baseUrl}/${id}/status`,
+    { status }
+  );
+}
 
     signPetition(id: number): Observable<string> {
       return this.http.post(`${environment.apiUrl}/signatures/${id}`, {}, { responseType: 'text' });

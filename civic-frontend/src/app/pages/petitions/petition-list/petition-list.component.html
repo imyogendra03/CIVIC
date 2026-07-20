@@ -32,11 +32,18 @@
         <mat-label>Status</mat-label>
         <mat-select [(ngModel)]="selectedStatus" (ngModelChange)="onFilterChange()">
           <mat-option value="">All statuses</mat-option>
-          <mat-option value="ACTIVE">Active</mat-option>
+          <mat-option value="APPROVED">Approved</mat-option>
+          <mat-option value="REJECTED">Rejected</mat-option>
           <mat-option value="UNDER_REVIEW">Under review</mat-option>
           <mat-option value="CLOSED">Closed</mat-option>
         </mat-select>
       </mat-form-field>
+
+
+
+
+
+      
     </div>
 
     <div class="list-card">

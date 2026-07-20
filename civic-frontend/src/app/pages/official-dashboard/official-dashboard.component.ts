@@ -1,37 +1,92 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatChipSet, MatChip } from '@angular/material/chips';
-import { AuthService } from '../../services/auth.service';
 
-interface PendingPetition {
-  id: number; title: string; area: string; status: string; action: 'pending' | 'approved' | 'rejected';
-}
+import { AuthService } from '../../services/auth.service';
+import { PetitionService } from '../../services/petition.service';
 
 @Component({
   selector: 'app-official-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterModule, MatCardModule, MatButtonModule, MatIconModule, MatChipSet, MatChip],
+  imports: [
+    CommonModule,
+    RouterModule,
+    MatCardModule,
+    MatButtonModule,
+    MatIconModule
+  ],
   templateUrl: './official-dashboard.component.html',
   styleUrl: './official-dashboard.component.css'
 })
-export class OfficialDashboardComponent {
+export class OfficialDashboardComponent implements OnInit {
+
   private auth = inject(AuthService);
-  get user() { return this.auth.getUser(); }
+  private petitionService = inject(PetitionService);
 
-  stats = { totalPetitions: 145, pendingReview: 18, approved: 102, rejected: 25 };
+  get user() {
+    return this.auth.getUser();
+  }
 
-  pendingPetitions: PendingPetition[] = [
-    { id: 1, title: 'Repair Main Road',       area: 'Kodambakkam', status: 'Pending', action: 'pending' },
-    { id: 2, title: 'Street Light Issue',      area: 'Nungambakkam', status: 'Pending', action: 'pending' },
-    { id: 3, title: 'Garbage Collection Fix',  area: 'Adyar',       status: 'Pending', action: 'pending' },
-    { id: 4, title: 'Park Renovation Request', area: 'Anna Nagar',  status: 'Pending', action: 'pending' },
-    { id: 5, title: 'Water Supply Issue',      area: 'Velachery',   status: 'Pending', action: 'pending' },
-  ];
+  petitions: any[] = [];
 
-  approve(p: PendingPetition) { p.action = 'approved'; p.status = 'Approved'; this.stats.approved++; this.stats.pendingReview--; }
-  reject(p: PendingPetition)  { p.action = 'rejected'; p.status = 'Rejected'; this.stats.rejected++; this.stats.pendingReview--; }
+  stats = {
+    totalPetitions: 0,
+    pendingReview: 0,
+    approved: 0,
+    rejected: 0
+  };
+
+  ngOnInit(): void {
+    this.loadPetitions();
+  }
+
+  loadPetitions() {
+
+    this.petitionService.getAllPetitions().subscribe({
+
+      next: (data: any) => {
+
+        const petitions = Array.isArray(data) ? data : (data?.content ?? []);
+
+        this.petitions = petitions;
+
+        this.stats.totalPetitions = petitions.length;
+
+        this.stats.pendingReview = petitions.filter(
+          (x: any) => x.status === 'ACTIVE' || x.status === 'UNDER_REVIEW'
+        ).length;
+
+        this.stats.approved = petitions.filter(
+          (x: any) => x.status === 'APPROVED'
+        ).length;
+
+        this.stats.rejected = petitions.filter(
+          (x: any) => x.status === 'REJECTED'
+        ).length;
+
+      },
+
+      error: err => console.log(err)
+
+    });
+
+  }
+
+  approve(id: number) {
+
+    (this.petitionService as any).updateStatus(id, 'APPROVED')
+      .subscribe(() => this.loadPetitions());
+
+  }
+
+  reject(id: number) {
+
+    (this.petitionService as any).updateStatus(id, 'REJECTED')
+      .subscribe(() => this.loadPetitions());
+
+  }
+
 }

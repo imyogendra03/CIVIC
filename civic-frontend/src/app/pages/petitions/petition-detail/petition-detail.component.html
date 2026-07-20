@@ -1,6 +1,6 @@
 <div class="page-container">
 
-  <!-- Back Button -->
+  <!-- Back -->
   <div class="back-bar">
     <button mat-button routerLink="/petitions">
       <mat-icon>arrow_back</mat-icon>
@@ -12,59 +12,117 @@
 
   <div class="detail-layout">
 
-    <!-- Left Side -->
+    <!-- ================= LEFT ================= -->
+
     <div class="main-col">
 
       <mat-card class="detail-card">
 
         <mat-card-content>
 
-          <!-- Badges -->
-          <div class="header-row">
+          <!-- Header -->
 
-            <span class="badge {{ petition.status.toLowerCase() }}">
-              {{ petition.status === 'UNDER_REVIEW'
-              ? 'Under Review'
-              : (petition.status | titlecase) }}
-            </span>
+          <div class="header-top">
 
-            <span class="cat-badge">
-              {{ petition.category }}
-            </span>
+            <div class="header-left">
+
+              <div class="badge-row">
+
+                <span class="badge {{ petition.status.toLowerCase() }}">
+
+                  {{
+                  petition.status === 'UNDER_REVIEW'
+                  ? 'Under Review'
+                  : (petition.status | titlecase)
+                  }}
+
+                </span>
+
+                <span class="cat-badge">
+
+                  {{ petition.category }}
+
+                </span>
+
+              </div>
+
+              <h1 class="detail-title">
+
+                {{ petition.title }}
+
+              </h1>
+
+            </div>
 
           </div>
 
-          <!-- Title -->
-          <h1 class="detail-title">
-            {{ petition.title }}
-          </h1>
+          <!-- Meta -->
 
-          <!-- Metadata -->
-          <div class="meta-row">
+          <div class="meta-grid">
 
-            <span>
+            <div class="meta-box">
+
               <mat-icon>person</mat-icon>
-              {{ petition.creatorName }}
-            </span>
 
-            <span>
+              <div>
+
+                <small>Created By</small>
+
+                <strong>{{ petition.creatorName }}</strong>
+
+              </div>
+
+            </div>
+
+            <div class="meta-box">
+
               <mat-icon>location_on</mat-icon>
-              {{ petition.location }}
-            </span>
 
-            <span>
+              <div>
+
+                <small>Location</small>
+
+                <strong>{{ petition.location }}</strong>
+
+              </div>
+
+            </div>
+
+            <div class="meta-box">
+
               <mat-icon>calendar_today</mat-icon>
-              {{ petition.createdAt | date:'mediumDate' }}
-            </span>
+
+              <div>
+
+                <small>Created</small>
+
+                <strong>{{ petition.createdAt | date:'mediumDate' }}</strong>
+
+              </div>
+
+            </div>
 
           </div>
 
           <mat-divider></mat-divider>
 
           <!-- Description -->
-          <div class="description">
 
-            {{ petition.description }}
+          <div class="content-card">
+
+            <h2>
+
+              <mat-icon>description</mat-icon>
+
+              Description
+
+            </h2>
+
+            <p>
+
+              {{ petition.description }}
+
+            </p>
 
           </div>
 
@@ -74,9 +132,7 @@
 
     </div>
 
-
-
-    <!-- Right Side -->
+    <!-- ================= RIGHT ================= -->
 
     <div class="side-col">
 
@@ -85,59 +141,175 @@
         <mat-card-content>
 
           <h2 class="progress-title">
+
             Petition Progress
+
           </h2>
 
-          <div class="sig-big">
-            {{ petition.currentSignatures | number }}
+          <div class="progress-circle">
+
+            <div class="sig-big">
+
+              {{ petition.currentSignatures | number }}
+
+            </div>
+
+            <span>Signatures</span>
+
           </div>
 
-          <div class="sig-sub">
-            signatures of
+          <div class="goal-text">
+
+            Goal :
             <b>{{ petition.goal | number }}</b>
+
           </div>
 
           <mat-progress-bar
+              class="progress"
               mode="determinate"
-              [value]="progress"
-              class="progress">
+              [value]="progress">
           </mat-progress-bar>
 
           <div class="progress-pct">
-            {{ progress | number:'1.0-0' }}% Reached
+
+            {{ progress | number:'1.0-0' }}% Completed
+
           </div>
 
-          <!-- Sign Button -->
+          <!-- Citizen Actions -->
+
+          @if (!isOfficial) {
 
           <button
               mat-raised-button
               color="primary"
               class="sign-btn"
-              [disabled]="signing || petition.status !== 'ACTIVE'"
+              [disabled]="
+                signing ||
+                (petition.status!='UNDER_REVIEW' &&
+                 petition.status!='ACTIVE')
+              "
               (click)="sign()">
 
               <mat-icon>how_to_vote</mat-icon>
 
               {{
-              petition.status !== 'ACTIVE'
-              ? 'Signing Unavailable'
-              : (signing ? 'Signing...' : 'Sign this Petition')
+              signing
+              ? 'Signing...'
+              : 'Sign Petition'
               }}
 
           </button>
 
-          <!-- Edit Button -->
-
           <button
               mat-stroked-button
               class="edit-btn"
-              routerLink="/petitions/{{ petition.id }}/edit">
+              routerLink="/petitions/{{petition.id}}/edit">
 
               <mat-icon>edit</mat-icon>
 
               Edit Petition
 
           </button>
+
+          }
+
+          <!-- Official Actions -->
+
+          @if (isOfficial) {
+
+          <div class="official-card">
+
+            <div class="official-header">
+
+              <mat-icon color="primary">
+
+                verified
+
+              </mat-icon>
+
+              <h3>
+                Petition Management
+              </h3>
+
+            </div>
+
+            <p>
+
+              Only officials can change
+              the status of this petition.
+
+            </p>
+
+            <mat-form-field
+                appearance="outline"
+                class="status-field">
+
+              <mat-label>
+
+                Petition Status
+
+              </mat-label>
+
+              <mat-select
+                  [(ngModel)]="selectedStatus">
+
+                <mat-option value="UNDER_REVIEW">
+
+                  Under Review
+
+                </mat-option>
+
+                <mat-option value="APPROVED">
+
+                  Approved
+
+                </mat-option>
+
+                                <mat-option value="REJECTED">
+                  Rejected
+                </mat-option>
+
+                <mat-option value="CLOSED">
+                  Closed
+                </mat-option>
+
+              </mat-select>
+
+            </mat-form-field>
+
+            <button
+              mat-raised-button
+              color="primary"
+              class="status-btn"
+              [disabled]="updatingStatus"
+              (click)="updateStatus()">
+
+              <mat-icon>published_with_changes</mat-icon>
+
+              {{
+                updatingStatus
+                  ? 'Updating...'
+                  : 'Update Status'
+              }}
+
+            </button>
+
+            <div class="status-note">
+
+              <mat-icon>info</mat-icon>
+
+              <span>
+                Officials can only update the petition status.
+                Petition details cannot be edited.
+              </span>
+
+            </div>
+
+          </div>
+
+          }
 
         </mat-card-content>
 
@@ -153,9 +325,13 @@
 
   <div class="empty-state">
 
-    <mat-icon>article</mat-icon>
+    <mat-icon>hourglass_empty</mat-icon>
 
-    <p>Loading petition...</p>
+    <h2>Loading Petition...</h2>
+
+    <p>
+      Please wait while we fetch the petition details.
+    </p>
 
   </div>
 
