@@ -93,7 +93,8 @@ public class PetitionServiceImpl implements PetitionService {
     public Page<PetitionResponse> getAllPetitions(
             int page,
             int size,
-            String category
+            String category,
+            PetitionStatus status
     ) {
 
         Pageable pageable =
@@ -101,14 +102,26 @@ public class PetitionServiceImpl implements PetitionService {
 
         Page<Petition> petitions;
 
-        if (category == null || category.isBlank()) {
+        boolean hasCategory = category != null && !category.isBlank();
 
-            petitions = petitionRepository.findAll(pageable);
+        if (hasCategory && status != null) {
 
-        } else {
+            petitions = petitionRepository
+                    .findByCategoryAndStatus(category, status, pageable);
+
+        } else if (hasCategory) {
 
             petitions = petitionRepository
                     .findByCategory(category, pageable);
+
+        } else if (status != null) {
+
+            petitions = petitionRepository
+                    .findByStatus(status, pageable);
+
+        } else {
+
+            petitions = petitionRepository.findAll(pageable);
 
         }
 

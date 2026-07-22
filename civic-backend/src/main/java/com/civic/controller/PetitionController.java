@@ -3,6 +3,7 @@ package com.civic.controller;
 import com.civic.dto.PetitionRequest;
 import com.civic.dto.PetitionResponse;
 import com.civic.dto.PetitionStatusRequest;
+import com.civic.enums.PetitionStatus;
 import com.civic.service.PetitionService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -40,14 +41,18 @@ public class PetitionController {
             int size,
 
             @RequestParam(required = false)
-            String category
+            String category,
+
+            @RequestParam(required = false)
+            PetitionStatus status
 
     ) {
 
         return petitionService.getAllPetitions(
                 page,
                 size,
-                category
+                category,
+                status
         );
 
     }

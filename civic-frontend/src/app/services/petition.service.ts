@@ -9,9 +9,10 @@ import { Injectable, inject } from '@angular/core';
     private http = inject(HttpClient);
     private baseUrl = `${environment.apiUrl}/petitions`;
 
-    getAllPetitions(page = 0, size = 10, category?: string): Observable<PageResponse<Petition>> {
+    getAllPetitions(page = 0, size = 10, category?: string, status?: string): Observable<PageResponse<Petition>> {
       let params = new HttpParams().set('page', page).set('size', size);
       if (category) params = params.set('category', category);
+      if (status) params = params.set('status', status);
       return this.http.get<PageResponse<Petition>>(this.baseUrl, { params });
     }
 

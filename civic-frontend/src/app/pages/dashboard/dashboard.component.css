@@ -60,6 +60,7 @@
   margin-bottom: 28px;
 }
 
+
 .section-header {
   display: flex;
   align-items: center;
@@ -98,6 +99,15 @@
   grid-template-columns: minmax(0, 1fr) 140px 120px;
   align-items: center;
   gap: 16px;
+}
+.stat-icon.teal {
+  background: #049992;
+  color: #097a71;
+}
+
+.stat-icon.red {
+  background: #dd4104ec;
+  color: #c2410c;
 }
 
 .table-header {

@@ -9,6 +9,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
 import { PetitionService } from '../../services/petition.service';
+import { PollService } from '../../services/poll.service';
 import { ToastService } from '../../services/toast.service';
 import { Petition } from '../../models/petition.model';
 
@@ -22,38 +23,142 @@ import { Petition } from '../../models/petition.model';
 export class DashboardComponent implements OnInit {
   private auth = inject(AuthService);
   private petitionService = inject(PetitionService);
+  private pollService = inject(PollService);
   private toast = inject(ToastService);
 
   get user() { return this.auth.getUser(); }
   get firstName(): string { return this.user?.name?.split(' ')[0] ?? 'there'; }
 
   petitions: Petition[] = [];
+  myPetitions: Petition[] = [];
+  loading = true;
   selectedCategory = 'All Categories';
   categories = ['All Categories', 'Environment', 'Infrastructure', 'Education', 'Public Safety', 'Transportation', 'Healthcare', 'Housing'];
 
-  // Mock stats for citizen
-  stats = { myPetitions: 12, addressed: 8, pollsJoined: 5, supporters: 240 };
+  stats = {
+    myPetitions: 0,
+    totalPetitions: 0,
+    approvedPetitions: 0,
+    rejectedPetitions: 0,
+    addressed: 0,
+    active: 0,
+    polls: 0,
+    supporters: 0
+  };
 
-  // Mock petition data shown when backend is offline
-  mockPetitions: Petition[] = [
-    { id: 1, title: 'Repair Main Road', description: 'The main road near the market has large potholes causing accidents.', category: 'Infrastructure', status: 'ACTIVE', location: 'Chennai', currentSignatures: 410, goal: 500, creatorName: 'citizen1', createdAt: '2026-01-01', updatedAt: '2026-01-01' },
-    { id: 2, title: 'Street Light Maintenance', description: 'Several street lights are broken in our area for over 3 months.', category: 'Infrastructure', status: 'ACTIVE', location: 'Chennai', currentSignatures: 290, goal: 300, creatorName: 'citizen2', createdAt: '2026-02-01', updatedAt: '2026-02-01' },
-    { id: 3, title: 'New Public Park', description: 'We need a new public park in the residential area for children.', category: 'Environment', status: 'UNDER_REVIEW', location: 'Chennai', currentSignatures: 100, goal: 400, creatorName: 'citizen3', createdAt: '2026-03-01', updatedAt: '2026-03-01' }
-  ];
+  ngOnInit(): void {
+    this.loadDashboard();
+  }
 
-  ngOnInit(): void { this.loadPetitions(); }
+  loadDashboard(): void {
+    this.loading = true;
+    this.loadMyPetitions();
+    this.loadPetitionTotals();
+    this.loadPollsCount();
+    this.loadPetitions();
+  }
+
+  loadMyPetitions(): void {
+    this.petitionService.getMyPetitions(0, 500).subscribe({
+      next: (res) => {
+        this.myPetitions = res.content;
+        this.stats = {
+          ...this.stats,
+          myPetitions: res.totalElements,
+          addressed: this.myPetitions.filter((petition) =>
+            petition.status === 'APPROVED' ||
+            petition.status === 'CLOSED' ||
+            petition.status === 'REJECTED'
+          ).length,
+          active: this.myPetitions.filter((petition) =>
+            petition.status === 'ACTIVE' ||
+            petition.status === 'UNDER_REVIEW'
+          ).length,
+          supporters: this.myPetitions.reduce(
+            (total, petition) => total + petition.currentSignatures,
+            0
+          )
+        };
+      },
+      error: () => {
+        this.toast.error('Failed to load dashboard stats.');
+      }
+    });
+  }
+
+  loadPetitionTotals(): void {
+    this.petitionService.getAllPetitions(0, 1).subscribe({
+      next: (res) => {
+        this.stats = {
+          ...this.stats,
+          totalPetitions: res.totalElements
+        };
+      },
+      error: () => {
+        this.toast.error('Failed to load total petitions.');
+      }
+    });
+
+    this.petitionService.getAllPetitions(0, 1, undefined, 'APPROVED').subscribe({
+      next: (res) => {
+        this.stats = {
+          ...this.stats,
+          approvedPetitions: res.totalElements
+        };
+      },
+      error: () => {
+        this.toast.error('Failed to load approved petitions.');
+      }
+    });
+
+    this.petitionService.getAllPetitions(0, 1, undefined, 'REJECTED').subscribe({
+      next: (res) => {
+        this.stats = {
+          ...this.stats,
+          rejectedPetitions: res.totalElements
+        };
+      },
+      error: () => {
+        this.toast.error('Failed to load rejected petitions.');
+      }
+    });
+  }
+
+  loadPollsCount(): void {
+    this.pollService.getAllPolls(0, 1).subscribe({
+      next: (res) => {
+        this.stats = {
+          ...this.stats,
+          polls: res.totalElements
+        };
+      },
+      error: () => {
+        this.stats = {
+          ...this.stats,
+          polls: 0
+        };
+      }
+    });
+  }
 
   loadPetitions(): void {
     const cat = this.selectedCategory !== 'All Categories' ? this.selectedCategory : undefined;
+    this.loading = true;
+
     this.petitionService.getAllPetitions(0, 10, cat).subscribe({
-      next: (res) => { this.petitions = res.content; },
-      error: () => { this.petitions = this.mockPetitions; }
+      next: (res) => {
+        this.petitions = res.content;
+        this.loading = false;
+      },
+      error: () => {
+        this.petitions = [];
+        this.loading = false;
+        this.toast.error('Failed to load petitions.');
+      }
     });
   }
 
   get displayPetitions(): Petition[] {
-    if (this.petitions.length > 0) return this.petitions;
-    if (this.selectedCategory === 'All Categories') return this.mockPetitions;
-    return this.mockPetitions.filter(p => p.category === this.selectedCategory);
+    return this.petitions;
   }
 }

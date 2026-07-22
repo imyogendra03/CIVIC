@@ -14,7 +14,8 @@ public interface PetitionService {
     Page<PetitionResponse> getAllPetitions(
             int page,
             int size,
-            String category
+            String category,
+            PetitionStatus status
     );
 
     Page<PetitionResponse> getMyPetitions(

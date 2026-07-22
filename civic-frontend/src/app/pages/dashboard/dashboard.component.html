@@ -23,8 +23,48 @@
     </div>
 
     <div class="stat-card">
+      <div class="stat-icon teal">
+        <mat-icon>summarize</mat-icon>
+      </div>
+      <div>
+        <div class="stat-value">{{ stats.totalPetitions }}</div>
+        <div class="stat-label">Total Petitions</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
       <div class="stat-icon green">
         <mat-icon>check_circle</mat-icon>
+      </div>
+      <div>
+        <div class="stat-value">{{ stats.approvedPetitions }}</div>
+        <div class="stat-label">Approved Petitions</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon red">
+        <mat-icon>cancel</mat-icon>
+      </div>
+      <div>
+        <div class="stat-value">{{ stats.rejectedPetitions }}</div>
+        <div class="stat-label">Rejected Petitions</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon orange">
+        <mat-icon>pending_actions</mat-icon>
+      </div>
+      <div>
+        <div class="stat-value">{{ stats.active }}</div>
+        <div class="stat-label">Active Petitions</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon green">
+        <mat-icon>task_alt</mat-icon>
       </div>
       <div>
         <div class="stat-value">{{ stats.addressed }}</div>
@@ -33,12 +73,12 @@
     </div>
 
     <div class="stat-card">
-      <div class="stat-icon orange">
-        <mat-icon>how_to_vote</mat-icon>
+      <div class="stat-icon blue">
+        <mat-icon>poll</mat-icon>
       </div>
       <div>
-        <div class="stat-value">{{ stats.pollsJoined }}</div>
-        <div class="stat-label">Polls Joined</div>
+        <div class="stat-value">{{ stats.polls }}</div>
+        <div class="stat-label">Polls</div>
       </div>
     </div>
 
@@ -47,7 +87,7 @@
         <mat-icon>people</mat-icon>
       </div>
       <div>
-        <div class="stat-value">{{ stats.supporters }}</div>
+        <div class="stat-value">{{ stats.supporters | number }}</div>
         <div class="stat-label">Supporters</div>
       </div>
     </div>
@@ -80,7 +120,16 @@
       <span>Supporters</span>
     </div>
 
-    @for (p of displayPetitions; track p.id) {
+    @if (loading) {
+
+      <div class="empty-state">
+        <mat-icon>hourglass_empty</mat-icon>
+        <p>Loading petitions...</p>
+      </div>
+
+    } @else {
+
+      @for (p of displayPetitions; track p.id) {
 
       <div class="table-row" [routerLink]="['/petitions', p.id]">
 
@@ -109,14 +158,16 @@
 
       </div>
 
-    }
+      }
 
-    @if (displayPetitions.length === 0) {
+      @if (displayPetitions.length === 0) {
 
       <div class="empty-state">
         <mat-icon>search_off</mat-icon>
         <p>No petitions found.</p>
       </div>
+
+      }
 
     }
 
