@@ -1,0 +1,85 @@
+<div class="page-container">
+
+  <div class="page-welcome">
+    <div>
+      <h1><mat-icon>assignment_ind</mat-icon> My Petition</h1>
+      <p>View, edit, track, and delete petitions created by you.</p>
+    </div>
+
+    <button mat-raised-button color="primary" routerLink="/petitions/create">
+      <mat-icon>add</mat-icon>
+      Create Petition
+    </button>
+  </div>
+
+  @if (loading) {
+    <div class="empty-state">
+      <mat-icon>hourglass_empty</mat-icon>
+      <p>Loading your petitions...</p>
+    </div>
+  } @else if (petitions.length === 0) {
+    <div class="empty-state">
+      <mat-icon>article</mat-icon>
+      <p>You have not created any petitions yet.</p>
+      <small>Create a petition to start collecting signatures.</small>
+    </div>
+  } @else {
+    <div class="petition-grid">
+      @for (petition of petitions; track petition.id) {
+        <mat-card class="petition-card">
+          <mat-card-content>
+            <div class="petition-badges">
+              <span class="badge {{ petition.status.toLowerCase() }}">
+                {{ petition.status === 'UNDER_REVIEW' ? 'Under review' : (petition.status | titlecase) }}
+              </span>
+              <span class="cat-badge">{{ petition.category }}</span>
+            </div>
+
+            <h2>{{ petition.title }}</h2>
+            <p>{{ petition.description }}</p>
+
+            <div class="meta">
+              <span><mat-icon>location_on</mat-icon>{{ petition.location }}</span>
+              <span><mat-icon>calendar_today</mat-icon>{{ petition.createdAt | date:'mediumDate' }}</span>
+            </div>
+
+            <div class="progress-panel">
+              <div class="progress-head">
+                <strong>{{ petition.currentSignatures | number }}</strong>
+                <span>of {{ petition.goal | number }} signatures</span>
+              </div>
+
+              <mat-progress-bar mode="determinate" [value]="progress(petition)"></mat-progress-bar>
+
+              <div class="progress-pct">
+                {{ progress(petition) | number:'1.0-0' }}% Completed
+              </div>
+            </div>
+
+            <div class="actions">
+              <button mat-stroked-button [routerLink]="['/petitions', petition.id]">
+                <mat-icon>visibility</mat-icon>
+                Details
+              </button>
+
+              <button mat-stroked-button color="primary" [routerLink]="['/petitions', petition.id, 'edit']">
+                <mat-icon>edit</mat-icon>
+                Edit
+              </button>
+
+              <button
+                  mat-raised-button
+                  color="warn"
+                  [disabled]="deletingId === petition.id"
+                  (click)="deletePetition(petition)">
+                <mat-icon>delete</mat-icon>
+                {{ deletingId === petition.id ? 'Deleting...' : 'Delete' }}
+              </button>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      }
+    </div>
+  }
+
+</div>

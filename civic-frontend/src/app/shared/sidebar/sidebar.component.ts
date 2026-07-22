@@ -16,6 +16,7 @@ interface NavItem {
 const CITIZEN_NAV: NavItem[] = [
   { label: 'Dashboard', icon: 'dashboard', route: '/dashboard' },
   { label: 'Petitions', icon: 'article', route: '/petitions' },
+  { label: 'My Petition', icon: 'assignment_ind', route: '/petitions/my' },
   { label: 'Polls', icon: 'poll', route: '/polls' },
   { label: 'Officials', icon: 'badge', route: '/officials' },
   { label: 'Reports', icon: 'report_problem', route: '/reports' },

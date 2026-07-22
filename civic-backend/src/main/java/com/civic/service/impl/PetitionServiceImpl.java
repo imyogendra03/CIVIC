@@ -6,6 +6,7 @@ import com.civic.entity.Petition;
 import com.civic.entity.User;
 import com.civic.enums.PetitionStatus;
 import com.civic.repository.PetitionRepository;
+import com.civic.repository.SignatureRepository;
 import com.civic.repository.UserRepository;
 import com.civic.service.PetitionService;
 import lombok.RequiredArgsConstructor;
@@ -13,6 +14,7 @@ import org.springframework.data.domain.*;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -20,6 +22,7 @@ public class PetitionServiceImpl implements PetitionService {
 
     private final PetitionRepository petitionRepository;
     private final UserRepository userRepository;
+    private final SignatureRepository signatureRepository;
 
     private User getLoggedInUser() {
 
@@ -35,6 +38,8 @@ public class PetitionServiceImpl implements PetitionService {
 
     private PetitionResponse mapToResponse(Petition petition) {
 
+        User user = getLoggedInUser();
+
         return PetitionResponse.builder()
                 .id(petition.getId())
                 .title(petition.getTitle())
@@ -46,6 +51,8 @@ public class PetitionServiceImpl implements PetitionService {
                 .status(petition.getStatus())
                 .creatorName(petition.getCreator().getName())
                 .creatorEmail(petition.getCreator().getEmail())
+                .signedByCurrentUser(signatureRepository.existsByPetitionAndUser(petition, user))
+                .ownedByCurrentUser(petition.getCreator().getId().equals(user.getId()))
                 .createdAt(petition.getCreatedAt())
                 .updatedAt(petition.getUpdatedAt())
                 .build();
@@ -156,6 +163,7 @@ public class PetitionServiceImpl implements PetitionService {
     }
 
     @Override
+    @Transactional
     public void deletePetition(Long id) {
 
         User user = getLoggedInUser();
@@ -171,6 +179,8 @@ public class PetitionServiceImpl implements PetitionService {
             );
 
         }
+
+        signatureRepository.deleteByPetition(petition);
 
         petitionRepository.delete(petition);
 

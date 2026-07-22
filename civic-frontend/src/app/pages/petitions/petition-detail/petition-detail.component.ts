@@ -93,7 +93,7 @@ export class PetitionDetailComponent implements OnInit {
 
   sign(): void {
 
-    if (!this.petition) return;
+    if (!this.petition || this.petition.signedByCurrentUser) return;
 
     this.signing = true;
 
@@ -104,6 +104,7 @@ export class PetitionDetailComponent implements OnInit {
         this.toast.success('You have signed this petition!');
 
         this.petition!.currentSignatures++;
+        this.petition!.signedByCurrentUser = true;
 
         this.signing = false;
 
@@ -118,6 +119,15 @@ export class PetitionDetailComponent implements OnInit {
       }
 
     });
+
+  }
+
+  get canSign(): boolean {
+
+    if (!this.petition || this.isOfficial) return false;
+
+    return !this.petition.signedByCurrentUser &&
+      (this.petition.status === 'UNDER_REVIEW' || this.petition.status === 'ACTIVE');
 
   }
 

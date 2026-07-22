@@ -32,6 +32,10 @@ public class PetitionResponse {
 
     private String creatorEmail;
 
+    private Boolean signedByCurrentUser;
+
+    private Boolean ownedByCurrentUser;
+
     private LocalDateTime createdAt;
 
     private LocalDateTime updatedAt;

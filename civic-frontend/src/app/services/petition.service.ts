@@ -15,6 +15,11 @@ import { Injectable, inject } from '@angular/core';
       return this.http.get<PageResponse<Petition>>(this.baseUrl, { params });
     }
 
+    getMyPetitions(page = 0, size = 10): Observable<PageResponse<Petition>> {
+      const params = new HttpParams().set('page', page).set('size', size);
+      return this.http.get<PageResponse<Petition>>(`${this.baseUrl}/my`, { params });
+    }
+
     getPetitionById(id: number): Observable<Petition> {
       return this.http.get<Petition>(`${this.baseUrl}/${id}`);
     }

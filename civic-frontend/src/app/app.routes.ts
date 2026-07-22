@@ -24,6 +24,7 @@ export const routes: Routes = [
         children: [
           { path: '', loadComponent: () => import('./pages/petitions/petition-list/petition-list.component').then(m => m.PetitionListComponent) },
           { path: 'create', loadComponent: () => import('./pages/petitions/create-petition/create-petition.component').then(m => m.CreatePetitionComponent) },
+          { path: 'my', loadComponent: () => import('./pages/petitions/my-petitions/my-petitions.component').then(m => m.MyPetitionsComponent) },
           { path: ':id', loadComponent: () => import('./pages/petitions/petition-detail/petition-detail.component').then(m => m.PetitionDetailComponent) },
           { path: ':id/edit', loadComponent: () => import('./pages/petitions/edit-petition/edit-petition.component').then(m => m.EditPetitionComponent) }
         ]

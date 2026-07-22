@@ -187,8 +187,7 @@
               class="sign-btn"
               [disabled]="
                 signing ||
-                (petition.status!='UNDER_REVIEW' &&
-                 petition.status!='ACTIVE')
+                !canSign
               "
               (click)="sign()">
 
@@ -197,11 +196,21 @@
               {{
               signing
               ? 'Signing...'
-              : 'Sign Petition'
+              : petition.signedByCurrentUser
+                ? 'Already Signed'
+                : 'Sign Petition'
               }}
 
           </button>
 
+          @if (petition.signedByCurrentUser) {
+          <div class="signed-note">
+            <mat-icon>check_circle</mat-icon>
+            <span>You have already signed this petition.</span>
+          </div>
+          }
+
+          @if (petition.ownedByCurrentUser) {
           <button
               mat-stroked-button
               class="edit-btn"
@@ -212,6 +221,7 @@
               Edit Petition
 
           </button>
+          }
 
           }
 

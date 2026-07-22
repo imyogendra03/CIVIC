@@ -416,6 +416,23 @@
     background:#eff6ff !important;
 }
 
+.signed-note{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:14px;
+    padding:13px 14px;
+    border-radius:12px;
+    background:#ecfdf5;
+    color:#047857;
+    font-size:14px;
+    font-weight:600;
+}
+
+.signed-note mat-icon{
+    color:#10b981;
+}
+
 .status-btn.mat-mdc-raised-button{
     background:linear-gradient(135deg,#16a34a,#22c55e) !important;
     color:#fff !important;

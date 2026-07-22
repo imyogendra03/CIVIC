@@ -8,6 +8,9 @@ export interface Petition {
     currentSignatures: number;
     goal: number;
     creatorName: string;
+    creatorEmail?: string;
+    signedByCurrentUser?: boolean;
+    ownedByCurrentUser?: boolean;
     createdAt: string;
     updatedAt: string;
     }

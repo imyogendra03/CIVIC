@@ -17,4 +17,8 @@ public interface SignatureRepository
             Petition petition
     );
 
+    void deleteByPetition(
+            Petition petition
+    );
+
 }
